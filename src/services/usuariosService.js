@@ -1,0 +1,36 @@
+import * as model from '../models/usuariosModel.js';
+import { criarErro } from '../utils/erro.js';
+
+function formatar(usuario) {
+    if (!usuario) return null;
+    const { _id, ...dados } = usuario;
+    return { id: _id.toString(), ...dados };
+}
+
+export async function buscarTodas() {
+    return (await model.buscarTodas()).map(formatar);
+}
+
+export async function buscarPorId(id) {
+    const usuario = await model.buscarPorId(id);
+    if (!usuario) throw criarErro('Usuário não encontrado', 404);
+    return formatar(usuario);
+}
+
+export async function inserir(dados) {
+    if (!dados.nome) throw criarErro('Nome é obrigatório');
+    return formatar(await model.inserir({ nome: dados.nome }));
+}
+
+export async function atualizar(id, dados) {
+    if (!dados.nome) throw criarErro('Nome é obrigatório');
+    const atualizado = await model.atualizar(id, { nome: dados.nome });
+    if (!atualizado) throw criarErro('Usuário não encontrado', 404);
+    return buscarPorId(id);
+}
+
+export async function remover(id) {
+    const removido = await model.remover(id);
+    if (!removido) throw criarErro('Usuário não encontrado', 404);
+    return { mensagem: 'Usuário deletado' };
+}

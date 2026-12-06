@@ -1,0 +1,66 @@
+import * as model from '../models/quizzesModel.js';
+import * as usuariosModel from '../models/usuariosModel.js';
+import * as tentativasModel from '../models/tentativasModel.js';
+import { criarErro } from '../utils/erro.js';
+
+function formatar(quiz) {
+    if (!quiz) return null;
+    const { _id, ...dados } = quiz;
+    return { id: _id.toString(), ...dados };
+}
+
+export async function buscarTodas() {
+    return (await model.buscarTodas()).map(formatar);
+}
+
+export async function buscarPorId(id) {
+    const quiz = await model.buscarPorId(id);
+    if (!quiz) throw criarErro('Quiz não encontrado', 404);
+    return formatar(quiz);
+}
+
+export async function inserir(dados) {
+    if (!dados.titulo) throw criarErro('Título é obrigatório');
+    return formatar(await model.inserir({ titulo: dados.titulo }));
+}
+
+export async function atualizar(id, dados) {
+    if (!dados.titulo) throw criarErro('Título é obrigatório');
+    const atualizado = await model.atualizar(id, { titulo: dados.titulo });
+    if (!atualizado) throw criarErro('Quiz não encontrado', 404);
+    return buscarPorId(id);
+}
+
+export async function remover(id) {
+    const removido = await model.remover(id);
+    if (!removido) throw criarErro('Quiz não encontrado', 404);
+    return { mensagem: 'Quiz deletado' };
+}
+
+export async function ranking(quizId = null) {
+    const usuarios = await usuariosModel.buscarTodas();
+    const tentativas = await tentativasModel.buscarTodas();
+
+    const resultado = usuarios.map(usuario => {
+        const idUsuario = usuario._id.toString();
+
+        const tentativasDoUsuario = tentativas.filter(tentativa =>
+            tentativa.usuario_id === idUsuario &&
+            (quizId === null || tentativa.quiz_id === quizId)
+        );
+
+        const pontuacao = tentativasDoUsuario.reduce(
+            (total, tentativa) => total + tentativa.pontuacao,
+            0
+        );
+
+        return {
+            usuario_id: idUsuario,
+            nome: usuario.nome,
+            pontuacao
+        };
+    });
+
+    resultado.sort((a, b) => b.pontuacao - a.pontuacao);
+    return resultado;
+}
