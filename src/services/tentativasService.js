@@ -1,7 +1,12 @@
 import * as model from '../models/tentativasModel.js';
 import * as usuariosModel from '../models/usuariosModel.js';
 import * as quizzesModel from '../models/quizzesModel.js';
-import { criarErro } from '../utils/erro.js';
+
+function criarErro(mensagem, status = 400) {
+    const erro = new Error(mensagem);
+    erro.status = status;
+    return erro;
+}
 
 function formatar(tentativa) {
     if (!tentativa) return null;

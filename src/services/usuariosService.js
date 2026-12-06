@@ -1,5 +1,10 @@
 import * as model from '../models/usuariosModel.js';
-import { criarErro } from '../utils/erro.js';
+
+function criarErro(mensagem, status = 400) {
+    const erro = new Error(mensagem);
+    erro.status = status;
+    return erro;
+}
 
 function formatar(usuario) {
     if (!usuario) return null;

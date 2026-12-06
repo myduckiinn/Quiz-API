@@ -1,6 +1,11 @@
 import * as model from '../models/alternativasModel.js';
 import * as perguntasModel from '../models/perguntasModel.js';
-import { criarErro } from '../utils/erro.js';
+
+function criarErro(mensagem, status = 400) {
+    const erro = new Error(mensagem);
+    erro.status = status;
+    return erro;
+}
 
 function formatar(alternativa) {
     if (!alternativa) return null;

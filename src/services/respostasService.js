@@ -2,7 +2,12 @@ import * as model from '../models/respostasModel.js';
 import * as alternativasModel from '../models/alternativasModel.js';
 import * as tentativasModel from '../models/tentativasModel.js';
 import * as perguntasModel from '../models/perguntasModel.js';
-import { criarErro } from '../utils/erro.js';
+
+function criarErro(mensagem, status = 400) {
+    const erro = new Error(mensagem);
+    erro.status = status;
+    return erro;
+}
 
 function formatar(resposta) {
     if (!resposta) return null;
