@@ -1,3 +1,4 @@
+import { ObjectId } from 'mongodb';
 import * as model from '../models/quizzesModel.js';
 import * as usuariosModel from '../models/usuariosModel.js';
 import * as tentativasModel from '../models/tentativasModel.js';
@@ -19,6 +20,10 @@ export async function buscarTodas() {
 }
 
 export async function buscarPorId(id) {
+    if (!ObjectId.isValid(id)) {
+        throw criarErro('ID de quiz inválido', 400);
+    }
+
     const quiz = await model.buscarPorId(id);
     if (!quiz) throw criarErro('Quiz não encontrado', 404);
     return formatar(quiz);
