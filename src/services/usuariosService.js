@@ -1,3 +1,4 @@
+import { ObjectId } from 'mongodb';
 import * as model from '../models/usuariosModel.js';
 
 function criarErro(mensagem, status = 400) {
@@ -17,8 +18,14 @@ export async function buscarTodas() {
 }
 
 export async function buscarPorId(id) {
+    if (!ObjectId.isValid(id)) {
+        throw criarErro('ID de usuário inválido', 400);
+    }
+
     const usuario = await model.buscarPorId(id);
+
     if (!usuario) throw criarErro('Usuário não encontrado', 404);
+
     return formatar(usuario);
 }
 
