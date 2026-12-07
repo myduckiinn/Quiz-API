@@ -1,3 +1,4 @@
+import { ObjectId } from 'mongodb';
 import * as model from '../models/tentativasModel.js';
 import * as usuariosModel from '../models/usuariosModel.js';
 import * as quizzesModel from '../models/quizzesModel.js';
@@ -19,6 +20,10 @@ export async function buscarTodas() {
 }
 
 export async function buscarPorId(id) {
+    if (!ObjectId.isValid(id)) {
+        throw criarErro('ID de tentativa inválido', 400);
+    }
+
     const tentativa = await model.buscarPorId(id);
     if (!tentativa) throw criarErro('Tentativa não encontrada', 404);
     return formatar(tentativa);

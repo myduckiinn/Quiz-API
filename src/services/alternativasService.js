@@ -1,3 +1,4 @@
+import { ObjectId } from 'mongodb';
 import * as model from '../models/alternativasModel.js';
 import * as perguntasModel from '../models/perguntasModel.js';
 
@@ -35,6 +36,11 @@ export async function buscarTodas(quizId, perguntaId) {
 
 export async function buscarPorId(quizId, perguntaId, id) {
     await verificarPergunta(quizId, perguntaId);
+
+    if (!ObjectId.isValid(id)) {
+        throw criarErro('ID de alternativa inválido', 400);
+    }
+
     const alternativa = await model.buscarPorId(id);
 
     if (!alternativa || alternativa.pergunta_id !== perguntaId) {

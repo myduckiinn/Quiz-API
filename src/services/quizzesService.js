@@ -47,7 +47,16 @@ export async function remover(id) {
     return { mensagem: 'Quiz deletado' };
 }
 
+
 export async function ranking(quizId = null) {
+    if (quizId !== null) {
+        if (!ObjectId.isValid(quizId)) {
+            throw criarErro('ID de quiz inválido', 400);
+        }
+
+        await buscarPorId(quizId);
+    }
+
     const usuarios = await usuariosModel.buscarTodas();
     const tentativas = await tentativasModel.buscarTodas();
 

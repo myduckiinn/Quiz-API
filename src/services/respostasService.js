@@ -1,3 +1,4 @@
+import { ObjectId } from 'mongodb';
 import * as model from '../models/respostasModel.js';
 import * as alternativasModel from '../models/alternativasModel.js';
 import * as tentativasModel from '../models/tentativasModel.js';
@@ -20,6 +21,10 @@ export async function buscarTodas() {
 }
 
 export async function buscarPorId(id) {
+    if (!ObjectId.isValid(id)) {
+        throw criarErro('ID de resposta inválido', 400);
+    }
+
     const resposta = await model.buscarPorId(id);
     if (!resposta) throw criarErro('Resposta não encontrada', 404);
     return formatar(resposta);
