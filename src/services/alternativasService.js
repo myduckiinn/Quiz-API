@@ -18,6 +18,14 @@ function formatar(alternativa) {
 }
 
 async function verificarPergunta(quizId, perguntaId) {
+    if (!ObjectId.isValid(quizId)) {
+        throw criarErro('ID de quiz inválido', 400);
+    }
+
+    if (!ObjectId.isValid(perguntaId)) {
+        throw criarErro('ID de pergunta inválido', 400);
+    }
+
     const pergunta = await perguntasModel.buscarPorId(perguntaId);
 
     if (!pergunta || pergunta.quiz_id !== quizId) {
@@ -87,13 +95,14 @@ export async function atualizar(quizId, perguntaId, id, dados) {
 }
 
 export async function remover(quizId, perguntaId, id) {
+    await buscarPorId(quizId, perguntaId, id);
+
     const alternativas = await buscarTodas(quizId, perguntaId);
 
     if (alternativas.length <= 2) {
         throw criarErro('Uma pergunta deve ter no mínimo 2 alternativas');
     }
 
-    await buscarPorId(quizId, perguntaId, id);
     await model.remover(id);
 
     return { mensagem: 'Alternativa deletada' };

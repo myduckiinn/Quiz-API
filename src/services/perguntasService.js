@@ -15,6 +15,10 @@ function formatar(pergunta) {
 }
 
 async function verificarQuiz(quizId) {
+    if (!ObjectId.isValid(quizId)) {
+        throw criarErro('ID de quiz inválido', 400);
+    }
+
     if (!await quizzesModel.buscarPorId(quizId)) {
         throw criarErro('Quiz não encontrado', 404);
     }

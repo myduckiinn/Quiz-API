@@ -35,14 +35,27 @@ export async function inserir(dados) {
 }
 
 export async function atualizar(id, dados) {
+    if (!ObjectId.isValid(id)) {
+        throw criarErro('ID de usuário inválido', 400);
+    }
+
     if (!dados.nome) throw criarErro('Nome é obrigatório');
+
     const atualizado = await model.atualizar(id, { nome: dados.nome });
+
     if (!atualizado) throw criarErro('Usuário não encontrado', 404);
+
     return buscarPorId(id);
 }
 
 export async function remover(id) {
+    if (!ObjectId.isValid(id)) {
+        throw criarErro('ID de usuário inválido', 400);
+    }
+
     const removido = await model.remover(id);
+
     if (!removido) throw criarErro('Usuário não encontrado', 404);
+
     return { mensagem: 'Usuário deletado' };
 }

@@ -35,15 +35,28 @@ export async function inserir(dados) {
 }
 
 export async function atualizar(id, dados) {
+    if (!ObjectId.isValid(id)) {
+        throw criarErro('ID de quiz inválido', 400);
+    }
+
     if (!dados.titulo) throw criarErro('Título é obrigatório');
+
     const atualizado = await model.atualizar(id, { titulo: dados.titulo });
+
     if (!atualizado) throw criarErro('Quiz não encontrado', 404);
+
     return buscarPorId(id);
 }
 
 export async function remover(id) {
+    if (!ObjectId.isValid(id)) {
+        throw criarErro('ID de quiz inválido', 400);
+    }
+
     const removido = await model.remover(id);
+
     if (!removido) throw criarErro('Quiz não encontrado', 404);
+
     return { mensagem: 'Quiz deletado' };
 }
 

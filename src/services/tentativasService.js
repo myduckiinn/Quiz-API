@@ -33,11 +33,24 @@ export async function inserir(dados) {
     const usuarioId = dados.usuario_id;
     const quizId = dados.quiz_id;
 
-    if (!usuarioId || !quizId) throw criarErro('Usuário e quiz são obrigatórios');
+    if (!usuarioId || !quizId) {
+        throw criarErro('Usuário e quiz são obrigatórios');
+    }
 
-    if (!await usuariosModel.buscarPorId(usuarioId) ||
-        !await quizzesModel.buscarPorId(quizId)) {
-        throw criarErro('Usuário ou quiz não encontrado');
+    if (!ObjectId.isValid(usuarioId)) {
+        throw criarErro('ID de usuário inválido', 400);
+    }
+
+    if (!ObjectId.isValid(quizId)) {
+        throw criarErro('ID de quiz inválido', 400);
+    }
+
+    if (!await usuariosModel.buscarPorId(usuarioId)) {
+        throw criarErro('Usuário não encontrado', 404);
+    }
+
+    if (!await quizzesModel.buscarPorId(quizId)) {
+        throw criarErro('Quiz não encontrado', 404);
     }
 
     const tentativas = await model.buscarTodas();

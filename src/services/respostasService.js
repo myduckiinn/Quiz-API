@@ -37,6 +37,18 @@ export async function inserir(dados) {
         throw criarErro('Alternativa, tentativa e pergunta são obrigatórias');
     }
 
+    if (!ObjectId.isValid(tentativa_id)) {
+        throw criarErro('ID de tentativa inválido', 400);
+    }
+
+    if (!ObjectId.isValid(pergunta_id)) {
+        throw criarErro('ID de pergunta inválido', 400);
+    }
+
+    if (!ObjectId.isValid(alternativa_id)) {
+        throw criarErro('ID de alternativa inválido', 400);
+    }
+
     const alternativa = await alternativasModel.buscarPorId(alternativa_id);
     const tentativa = await tentativasModel.buscarPorId(tentativa_id);
     const pergunta = await perguntasModel.buscarPorId(pergunta_id);
